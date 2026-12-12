@@ -58,12 +58,21 @@ kbd{background:#14213d;color:#fff;border-radius:5px;padding:0 8px;font:700 1rem 
 .rank b{min-width:2.4em;text-align:right;font-size:1.6rem;font-weight:500}
 @media(max-width:420px){.rank li{gap:6px}.rank .ikon{font-size:1.4rem}.rank strong,.rank .gelar{font-size:.95rem}}
 #eRank{font-size:1.4rem;font-weight:900;color:#ffe14d}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+nav a,.lanjut{text-align:center;text-decoration:none;font-weight:800;padding:10px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);background:var(--card)}
+nav a{font-size:.85rem;padding:4px 12px;border-radius:99px}
+nav a[aria-current]{background:var(--acc);color:var(--on)}
+.lanjut{display:block;margin:0 0 12px;background:#fff;border-color:#fff;color:#3b2fd1;font-size:1.15rem}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>Mencari X 🔍</h1>
+<nav id="nav" aria-label="Aras kesukaran">
+  <a href="index.html" aria-current="page">Aras Mudah</a>
+  <a href="aras-sederhana.html">Aras Sederhana ➡️</a>
+</nav>
 
 <div class="card" id="rankCard">
   <h2 style="margin:0">🏆 5 Ranking Tertinggi</h2>
@@ -98,6 +107,7 @@ kbd{background:#14213d;color:#fff;border-radius:5px;padding:0 8px;font:700 1rem 
   <p id="eInfo"></p>
   <p id="eRank"></p>
   <p id="eSave"></p>
+  <a class="lanjut" id="lanjut" href="aras-sederhana.html">Teruskan ke Aras Sederhana ➡️</a>
   <button id="again" type="button">Main semula</button>
 </section>
 </main>
@@ -323,6 +333,7 @@ function finish(status) {
   $('eName').textContent = `${G.nama} (${G.kelas})`;
   $('eScore').textContent = G.score;
   $('eInfo').innerHTML = `<span>⭐ Aras ${G.level + 1}</span><span>⏱ ${Math.floor(secs() / 60)} min ${secs() % 60} s</span>`;
+  $('nav').hidden = false; $('lanjut').hidden = !menang;
   if (menang) confetti();
   $('eSave').textContent = 'Menghantar rekod...';
   $('eRank').textContent = '';
@@ -340,7 +351,7 @@ $('start').onsubmit = e => {
   const nama = $('nama').value.trim(), kelas = $('kelas').value.trim();
   if (!nama || !kelas) return;
   G = { id: Date.now() + '-' + rnd(1000, 9999), nama, kelas, t0: Date.now(), level: 0, streak: 0, miss: 0, score: 0 };
-  $('start').hidden = true; $('rankCard').hidden = true; $('game').hidden = false;
+  $('start').hidden = true; $('rankCard').hidden = true; $('game').hidden = false; $('nav').hidden = true;
   save('Daftar'); newQuestion();
 };
 $('again').onclick = () => { loadRank(); clearTimeout(timer); $('end').hidden = true; $('start').hidden = false; $('rankCard').hidden = false; };
