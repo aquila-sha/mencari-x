@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mencari X 🔍 </title>
+<style>
+:root{--bg:#f2f5fa;--grid:#d9e2f0;--card:#fff;--ink:#14213d;--line:#c9d5e8;--acc:#2354d4;--on:#fff;--good:#11804f;--bad:#d3322a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1526;--grid:#1a2640;--card:#162036;--ink:#e8eefb;--line:#2b3a5c;--acc:#7ea2ff;--on:#0b1226;--good:#4dd08b;--bad:#ff6f66;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 14px 60px}
+h1{margin:0 0 12px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+input,button{font:inherit;color:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 10px}
+button{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;margin-bottom:10px;font-weight:600}
+label input{display:block;width:100%}
+.hud{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;font-weight:700}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font-size:clamp(1.1rem,5vw,1.7rem);padding:8px 0;border-bottom:1px dashed var(--line)}
+.row>:first-child{text-align:right}
+.row input{width:3.6em;text-align:center;padding:4px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .1em}
+.fr>span:last-child{border-top:2px solid;align-self:stretch;text-align:center}
+.op{color:var(--acc);font-weight:700}
+#msg{min-height:3em;font-weight:600;margin:10px 0}
+.ok{color:var(--good)}.no{color:var(--bad)}
+#mark{position:fixed;inset:0;display:grid;place-items:center;font-size:9rem;font-weight:900;pointer-events:none;opacity:0}
+#mark.go{animation:pop .9s}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}75%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.bit{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.bit{display:none}}
+.cut{position:relative;display:inline-block}
+.cut::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:3px;border-radius:2px;background:#ff3b30;transform:rotate(-18deg) scaleX(0);animation:potong .6s .35s forwards}
+@keyframes potong{to{transform:rotate(-18deg) scaleX(1)}}
+.guide{background:#ffd84d;color:#14213d;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.9rem;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 14px}
+kbd{background:#14213d;color:#fff;border-radius:5px;padding:0 8px;font:700 1rem monospace}
+#end{background:linear-gradient(150deg,#3b2fd1,#8b2fc9);color:#fff;border:0;text-align:center;padding:28px 16px}
+#end.lose{background:linear-gradient(150deg,#b4232f,#c2560c)}
+#eTitle{font-size:2rem;line-height:1.2;margin:0 0 8px}
+#eName{font-size:1.25rem;font-weight:700;margin:0}
+#eScore{font-size:clamp(5rem,28vw,9rem);font-weight:900;line-height:1.05;color:#ffe14d;text-shadow:0 5px 0 rgba(0,0,0,.3)}
+.unit{font-size:1.4rem;font-weight:800;color:#ffe14d}
+#eInfo{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;font-size:1.2rem;font-weight:700}
+#eInfo span{background:rgba(255,255,255,.2);border-radius:99px;padding:6px 16px}
+#again{background:#ffe14d;border-color:#ffe14d;color:#14213d;font-size:1.15rem}
+@media(prefers-reduced-motion:reduce){.cut::after{animation:none;transform:rotate(-18deg)}}
+.rank{list-style:none;margin:8px 0 0;padding:0}
+.rank li{display:flex;gap:10px;align-items:center;padding:8px 10px;margin-top:6px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.rank li:first-child{border-color:#f5b800;background:rgba(245,184,0,.18)}
+.rank .ikon{font-size:2rem}
+.rank .siapa{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.rank small{display:block;font-weight:500}
+.rank b{font-size:1.6rem}
+#eRank{font-size:1.4rem;font-weight:900;color:#ffe14d}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Mencari X 🔍</h1>
+
+<div class="card" id="rankCard">
+  <h2 style="margin:0">🏆 5 Ranking Tertinggi</h2>
+  <ol class="rank" id="rank"></ol>
+</div>
+
+<form id="start" class="card">
+  <p>Tulis jalan kerja dengan teknik seimbang: operasi yang <b>sama</b> di kiri dan kanan. Contoh: <b>−2</b>, <b>+5</b>, <b>×3</b>, <b>÷4</b> (boleh taip -, *, /).</p>
+  <p>Jawapan betul +5 markah, kesilapan −1 markah. Dapatkan 5 soalan tanpa silap berturut-turut untuk naik aras. 3 kesilapan dalam satu aras: tamat.</p>
+  <label>Nama<input id="nama" maxlength="60" required></label>
+  <label>Kelas<input id="kelas" maxlength="20" required></label>
+  <button>Mula dari Aras 1</button>
+</form>
+
+<section id="game" hidden>
+  <div class="card hud"><span id="hAras"></span><span id="hStreak"></span><span id="hMiss"></span><span id="hScore"></span></div>
+  <div class="guide"><span>Taip:</span><span><kbd>+</kbd> tambah</span><span><kbd>-</kbd> tolak</span><span><kbd>*</kbd> darab</span><span><kbd>/</kbd> bahagi (pecahan)</span></div>
+  <form class="card" id="work" autocomplete="off">
+    <div>Selesaikan dan cari nilai x.</div>
+    <div id="rows"></div>
+    <div id="msg" aria-live="polite"></div>
+    <button id="check">Semak</button>
+    <button id="next" type="button" hidden>Soalan seterusnya</button>
+  </form>
+</section>
+
+<section id="end" class="card" hidden>
+  <h2 id="eTitle"></h2>
+  <p id="eName"></p>
+  <div id="eScore"></div>
+  <div class="unit">markah</div>
+  <p id="eInfo"></p>
+  <p id="eRank"></p>
+  <p id="eSave"></p>
+  <button id="again" type="button">Main semula</button>
+</section>
+</main>
+<div id="mark" aria-hidden="true"></div>
+
+<script>
+/* TAMPAL URL Web App Google Apps Script di antara tanda petik */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw7N5jMbbpXBV_8T3MOcmRwaO3Y73PyNHua6DeUPondK0Ojw5CgLOE9aingW29BwxgL/exec';
+
+const NEED = 5, MAXMISS = 3;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+/* ===== ARAS: tambah aras baharu di sini.
+   Persamaan ialah ax + b = c. kanan:true bermaksud x ditulis di sebelah kanan. ===== */
+const tambah = () => { const p = rnd(1, 15), x = rnd(1, 20); return { a: 1, b: p, c: x + p }; };
+const tolak = () => { const p = rnd(1, 15), x = rnd(p + 1, p + 20); return { a: 1, b: -p, c: x - p }; };
+const darab = () => { const k = rnd(2, 9), t = rnd(2, 12); return { a: k, b: 0, c: k * t }; };
+const bahagi = () => { const k = rnd(2, 9), t = rnd(2, 12); return { a: 1 / k, b: 0, c: t }; };
+/* Aras 6 bergilir antara empat operasi supaya semuanya keluar */
+const OPERASI = [tambah, tolak, darab, bahagi];
+let giliran = rnd(0, 3);
+const LEVELS = [
+  { name: 'Penambahan', make: tambah },
+  { name: 'Penolakan', make: tolak },
+  { name: 'Nombor di hadapan x', make: () => ({ ...(rnd(0, 1) ? tambah() : tolak()), depan: true }) },
+  { name: 'Pendaraban', make: darab },
+  { name: 'Pembahagian', make: bahagi },
+  { name: 'x di sebelah kanan', make: () => ({ ...OPERASI[giliran++ % 4](), kanan: true }) }
+];
+
+/* ===== Paparan sebutan ===== */
+function num(v) {
+  for (let d = 1; d <= 1000; d++) if (near(v * d, Math.round(v * d))) return (Math.round(v * d) + (d > 1 ? '/' + d : '')).replace('-', '−');
+  return String(+v.toFixed(3));
+}
+const frac = (atas, bawah) => `<span class="fr"><span>${atas}</span><span>${bawah}</span></span>`;
+function xSide(q) {
+  let t;
+  const inv = 1 / q.a;
+  if (near(q.a, 1)) t = 'x';
+  else if (near(q.a, -1)) t = '−x';
+  else if (near(inv, Math.round(inv))) t = frac('x', num(Math.round(inv)));
+  else t = num(q.a) + 'x';
+  if (!near(q.b, 0) && q.depan) return (q.b < 0 ? '−' : '') + num(Math.abs(q.b)) + ' + ' + t;
+  if (!near(q.b, 0)) t += (q.b > 0 ? ' + ' : ' − ') + num(Math.abs(q.b));
+  return t;
+}
+const sides = q => q.kanan ? [num(q.c), xSide(q)] : [xSide(q), num(q.c)];
+
+/* ===== Membaca jawapan murid ===== */
+const norm = s => s.replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/[×xX]/g, '*').replace(/÷/g, '/').replace(/,/g, '.');
+function value(s) {
+  if (!/^[\d+\-*/().]+$/.test(s) || /\/\/|\*\*|\/\*/.test(s)) return NaN;
+  try { const v = Function('"use strict";return(' + s + ')')(); return Number.isFinite(v) ? v : NaN; } catch (e) { return NaN; }
+}
+function op(text) {
+  const s = norm(text), sign = s[0], v = value(s.slice(1));
+  if (!'+-*/'.includes(sign) || !s || Number.isNaN(v)) return null;
+  if (sign === '+') return { add: v };
+  if (sign === '-') return { add: -v };
+  if (near(v, 0)) return null;
+  return { mul: sign === '*' ? v : 1 / v };
+}
+const same = (p, r) => ('add' in p && 'add' in r && near(p.add, r.add)) || ('mul' in p && 'mul' in r && near(p.mul, r.mul));
+/* Paparan selepas betul: * jadi ×, / jadi ÷, pecahan ditulis atas bawah */
+const pretty = s => /^\d+\/\d+$/.test(s) ? frac(...s.split('/')) : s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+const solved = q => near(q.a, 1) && near(q.b, 0);
+
+/* ===== Permainan ===== */
+let G, q, mode, timer;
+const secs = () => Math.round((Date.now() - G.t0) / 1000);
+function save(status) {
+  if (!SHEET_URL) return Promise.resolve('Google Sheet belum disambungkan, markah tidak disimpan.');
+  try { localStorage.setItem(LS, JSON.stringify([...local().filter(r => r.id !== G.id), { id: G.id, nama: G.nama, kelas: G.kelas, markah: G.score, tempoh: secs() }].slice(-300))); } catch (e) { /* storan disekat */ }
+  const body = JSON.stringify({ id: G.id, nama: G.nama, kelas: G.kelas, mula: new Date(G.t0).toISOString(), tempoh: secs(), aras: G.level + 1, markah: G.score, status });
+  return fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body })
+    .then(() => 'Rekod dihantar ke Google Sheet.', () => 'Rekod gagal dihantar. Semak internet dan beritahu cikgu.');
+}
+/* ===== Ranking ===== */
+const GELARAN = [['👑', 'Jelmaan X'], ['💞', 'Soulmate X'], ['🕵️', 'Stalker X'], ['🤝', 'Kawan Baik X'], ['🏡', 'Jiran dengan X']];
+const LS = 'cari_x_rekod';
+const local = () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch (e) { return []; } };
+const kunci = r => (r.nama + '|' + r.kelas).toLowerCase().replace(/\s+/g, ' ').trim();
+function top5(list) {
+  const best = new Map();
+  list.filter(r => r.markah > 0).sort((a, b) => b.markah - a.markah || a.tempoh - b.tempoh)
+    .forEach(r => { if (!best.has(kunci(r))) best.set(kunci(r), r); });
+  return [...best.values()].slice(0, 5);
+}
+async function loadRank() {
+  let list = local();
+  if (SHEET_URL) try { const j = await (await fetch(SHEET_URL)).json(); if (Array.isArray(j)) list = j; } catch (e) { /* guna rekod peranti */ }
+  const top = top5(list), ol = $('rank');
+  ol.innerHTML = '';
+  GELARAN.forEach(([ikon, gelar], i) => {
+    const r = top[i], li = document.createElement('li');
+    li.innerHTML = '<span class="ikon"></span><span class="siapa"><strong></strong><small></small></span><b></b>';
+    li.children[0].textContent = ikon;
+    li.children[1].children[0].textContent = gelar;
+    li.children[1].children[1].textContent = r ? `${r.nama} (${r.kelas})` : 'Tempat ini menunggu anda!';
+    li.children[2].textContent = r ? r.markah : '–';
+    ol.append(li);
+  });
+  return top;
+}
+function hud() {
+  $('hAras').textContent = `Aras ${G.level + 1}: ${LEVELS[G.level].name}`;
+  $('hStreak').textContent = `Berturut ${G.streak}/${NEED}`;
+  $('hMiss').textContent = `Silap ${G.miss}/${MAXMISS}`;
+  $('hScore').textContent = `Markah ${G.score}`;
+}
+function say(t, cls) { $('msg').textContent = t; $('msg').className = cls || ''; }
+function flash(ok) {
+  const m = $('mark'); m.textContent = ok ? '✓' : '✗'; m.className = ok ? 'ok' : 'no';
+  void m.offsetWidth; m.classList.add('go');
+}
+function confetti() {
+  for (let i = 0; i < 90; i++) {
+    const b = document.createElement('i'); b.className = 'bit';
+    b.style.cssText = `left:${rnd(0, 98)}%;background:hsl(${rnd(0, 359)} 85% 55%);animation-duration:${rnd(14, 28) / 10}s;--x:${rnd(-80, 80)}px`;
+    document.body.append(b); setTimeout(() => b.remove(), 3000);
+  }
+}
+const box = (id, label) => `<input id="${id}" aria-label="${label}" placeholder="?" autocapitalize="off" spellcheck="false">`;
+function addRow(left, right) {
+  const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = `<div>${left}</div><div>=</div><div>${right}</div>`;
+  $('rows').append(r); return r;
+}
+/* Bina baris jawapan: operasi (kiri dan kanan) atau jawapan akhir */
+function ask() {
+  const [L, R] = sides(q);
+  if (solved(q) || mode === 'simplify') {
+    mode = mode === 'simplify' ? mode : 'final';
+    addRow(q.kanan ? box('ans', 'Nilai x') : 'x', q.kanan ? 'x' : box('ans', 'Nilai x'));
+    $('ans').focus();
+  } else {
+    mode = 'op';
+    addRow(`${L} ${box('opL', 'Operasi kiri')}`, `${R} ${box('opR', 'Operasi kanan')}`);
+    $('opL').focus();
+  }
+}
+function newQuestion() {
+  q = LEVELS[G.level].make(); G.clean = true; mode = 'op';
+  $('rows').innerHTML = ''; say('');
+  $('next').hidden = true; $('check').hidden = false;
+  addRow(...sides(q)); hud(); ask();
+}
+function wrong(text) {
+  G.score = Math.max(0, G.score - 1); G.miss++; G.streak = 0; G.clean = false;
+  flash(false); hud(); say(text + ' (−1 markah)', 'no');
+  if (G.miss >= MAXMISS) { $('check').hidden = true; mode = 'done'; timer = setTimeout(() => finish('Game over'), 1400); }
+}
+function freeze(id, text, cls) {
+  const s = document.createElement('span'); s.innerHTML = pretty(norm(text)); s.className = cls; $(id).replaceWith(s);
+}
+/* Lukis semula baris operasi: / jadi pecahan, nilai yang terhapus dipotong merah */
+const cut = t => `<span class="cut">${t}</span>`;
+function cutRow(l, r) {
+  const x = q.kanan ? norm(r) : norm(l), y = q.kanan ? norm(l) : norm(r);
+  const opHtml = t => `<span class="op">${pretty(t)}</span>`;
+  const bahagiOleh = (atas, t) => frac(atas, opHtml(t.slice(1)));
+  let xs;
+  if (!near(q.b, 0)) {
+    const n = num(Math.abs(q.b));
+    xs = q.depan ? `${cut((q.b < 0 ? '−' : '') + n)} + x` : `x ${cut((q.b > 0 ? '+ ' : '− ') + n)}`;
+    xs += ' ' + cut(opHtml(x));
+  } else {
+    const base = q.a > 1 ? cut(num(q.a)) + 'x' : frac('x', cut(num(1 / q.a)));
+    xs = x[0] === '/' ? frac(base, cut(opHtml(x.slice(1)))) : `${base} ${cut(opHtml(x))}`;
+  }
+  const ys = y[0] === '/' ? bahagiOleh(num(q.c), y) : `${num(q.c)} ${opHtml(y)}`;
+  const cells = $('rows').lastElementChild.children;
+  cells[q.kanan ? 2 : 0].innerHTML = xs;
+  cells[q.kanan ? 0 : 2].innerHTML = ys;
+}
+$('work').onsubmit = e => {
+  e.preventDefault();
+  if (mode === 'done') return;
+  if (mode === 'op') {
+    const l = $('opL').value.trim(), r = $('opR').value.trim();
+    if (!l || !r) return say('Isi kedua-dua ruang, di kiri dan di kanan.');
+    const p = op(l), s = op(r);
+    if (!p && /^\d/.test(l)) return say('Letakkan tanda operasi di hadapan nombor, contohnya −2 atau ÷4.');
+    if (!p || !s) return wrong('Operasi itu tidak dapat digunakan. Contoh format: −2, +5, ×3, ÷4.');
+    if (!same(p, s)) return wrong('Persamaan tidak seimbang. Buat operasi yang sama di kiri dan kanan.');
+    const hasil = 'add' in p ? { ...q, b: q.b + p.add, c: q.c + p.add } : { ...q, a: q.a * p.mul, b: q.b * p.mul, c: q.c * p.mul };
+    /* Hanya penghapusan sepenuhnya diterima: x mesti bersendirian */
+    if (!solved(hasil)) return wrong('Seimbang, tetapi x belum bersendirian. Pilih operasi yang menghapuskan sebutan itu sepenuhnya.');
+    cutRow(l, r);
+    q = hasil; flash(true);
+    say('Betul, seimbang! Sekarang kira nilai x.', 'ok');
+    return ask();
+  }
+  const raw = $('ans').value.trim(), s = norm(raw), v = value(s);
+  if (!raw) return say('Isi nilai x dahulu.');
+  if (!near(v, q.c)) return wrong('Nilai x belum tepat. Cuba kira semula.');
+  freeze('ans', raw, 'ok'); flash(true);
+  if (!/^-?\d+(\.\d+)?$/.test(s)) { mode = 'simplify'; say('Betul. Sekarang permudahkan.', 'ok'); return ask(); }
+  mode = 'done'; G.score += 5; if (G.clean) G.streak++;
+  confetti(); hud(); save('Sedang bermain');
+  say(G.clean ? 'Tahniah! +5 markah.' : '+5 markah. Soalan ini ada kesilapan, jadi tidak dikira dalam kiraan berturut.', 'ok');
+  $('check').hidden = true; $('next').hidden = false;
+  if (G.streak >= NEED) $('next').textContent = G.level === LEVELS.length - 1 ? 'Lihat keputusan' : 'Naik aras';
+  else $('next').textContent = 'Soalan seterusnya';
+  $('next').focus();
+};
+$('next').onclick = () => {
+  if (G.streak >= NEED) {
+    if (G.level === LEVELS.length - 1) return finish('Tamat semua aras');
+    G.level++; G.streak = 0; G.miss = 0;
+  }
+  newQuestion();
+};
+function finish(status) {
+  $('game').hidden = true; $('end').hidden = false;
+    const menang = status !== 'Game over';
+  $('end').classList.toggle('lose', !menang);
+  $('eTitle').textContent = menang ? '🏆 Tahniah! Tamat semua aras' : 'Game over';
+  $('eName').textContent = `${G.nama} (${G.kelas})`;
+  $('eScore').textContent = G.score;
+  $('eInfo').innerHTML = `<span>⭐ Aras ${G.level + 1}</span><span>⏱ ${Math.floor(secs() / 60)} min ${secs() % 60} s</span>`;
+  if (menang) confetti();
+  $('eSave').textContent = 'Menghantar rekod...';
+  $('eRank').textContent = '';
+  const main = G;
+  save(status).then(async t => {
+    const top = await loadRank();
+    if (main !== G) return;
+    $('eSave').textContent = t;
+    const i = top.findIndex(r => kunci(r) === kunci(main));
+    if (i >= 0) $('eRank').textContent = `${GELARAN[i][0]} Anda di ranking #${i + 1}: ${GELARAN[i][1]}!`;
+  });
+}
+$('start').onsubmit = e => {
+  e.preventDefault();
+  const nama = $('nama').value.trim(), kelas = $('kelas').value.trim();
+  if (!nama || !kelas) return;
+  G = { id: Date.now() + '-' + rnd(1000, 9999), nama, kelas, t0: Date.now(), level: 0, streak: 0, miss: 0, score: 0 };
+  $('start').hidden = true; $('rankCard').hidden = true; $('game').hidden = false;
+  save('Daftar'); newQuestion();
+};
+$('again').onclick = () => { loadRank(); clearTimeout(timer); $('end').hidden = true; $('start').hidden = false; $('rankCard').hidden = false; };
+loadRank();
+</script>
+</body>
+</html>
