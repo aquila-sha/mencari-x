@@ -184,6 +184,7 @@ const secs = () => Math.round((Date.now() - G.t0) / 1000);
 function save(status) {
   if (!SHEET_URL) return Promise.resolve('Google Sheet belum disambungkan, markah tidak disimpan.');
   try { localStorage.setItem(LS, JSON.stringify([...local().filter(r => r.id !== G.id), { id: G.id, nama: G.nama, kelas: G.kelas, markah: G.score, tempoh: secs() }].slice(-300))); } catch (e) { /* storan disekat */ }
+  try { sessionStorage.setItem('cari_x_murid', JSON.stringify({ ...JSON.parse(sessionStorage.getItem('cari_x_murid') || '{}'), ...(status === 'Daftar' ? { idSed: null, dimain: false } : {}), nama: G.nama, kelas: G.kelas, markah: G.score })); } catch (e) { /* storan disekat */ }
   const body = JSON.stringify({ id: G.id, nama: G.nama, kelas: G.kelas, mula: new Date(G.t0).toISOString(), tempoh: secs(), aras: G.level + 1, markah: G.score, status });
   return fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body })
     .then(() => 'Rekod dihantar ke Google Sheet.', () => 'Rekod gagal dihantar. Semak internet dan beritahu cikgu.');
