@@ -114,7 +114,7 @@ nav a[aria-current]{background:var(--acc);color:var(--on)}
 
 <script>
 /* TAMPAL URL Web App Sheet BAHARU (Aras Sederhana) di antara tanda petik */
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzDtn1w990Dzu5Jsw8x3FGBMzaQTkRvPZz_E8tsoJ07A-F0VsbDPbVHOxLKPDmIcX1UHA/exec';
+const SHEET_URL = '';
 
 const NEED = 5, MAXMISS = 3;
 const $ = id => document.getElementById(id);
@@ -141,7 +141,7 @@ const LEVELS = [
 
 /* ===== Paparan sebutan ===== */
 function num(v) {
-  for (let d = 1; d <= 1000; d++) if (near(v * d, Math.round(v * d))) return (Math.round(v * d) + (d > 1 ? '/' + d : '')).replace('-', '−');
+  for (let d = 1; d <= 1000; d++) if (near(v * d, Math.round(v * d))) { const n = Math.round(v * d); return (n < 0 ? '−' : '') + (d > 1 ? frac(Math.abs(n), d) : Math.abs(n)); }
   return String(+v.toFixed(3));
 }
 const frac = (atas, bawah) => `<span class="fr"><span>${atas}</span><span>${bawah}</span></span>`;
@@ -175,7 +175,7 @@ function op(text) {
 }
 const same = (p, r) => ('add' in p && 'add' in r && near(p.add, r.add)) || ('mul' in p && 'mul' in r && near(p.mul, r.mul));
 /* Paparan selepas betul: * jadi ×, / jadi ÷, pecahan ditulis atas bawah */
-const pretty = s => /^-?\d+\/\d+$/.test(s) ? frac(...s.replace('-', '−').split('/')) : s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+const pretty = s => /^-?\d+\/\d+$/.test(s) ? (s[0] === '-' ? '−' : '') + frac(...s.replace('-', '').split('/')) : s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
 const solved = q => near(q.a, 1) && near(q.b, 0);
 
 /* ===== Permainan ===== */
