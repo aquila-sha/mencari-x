@@ -58,20 +58,24 @@ kbd{background:#14213d;color:#fff;border-radius:5px;padding:0 8px;font:700 1rem 
 .rank b{min-width:2.4em;text-align:right;font-size:1.6rem;font-weight:500}
 @media(max-width:420px){.rank li{gap:6px}.rank .ikon{font-size:1.4rem}.rank strong,.rank .gelar{font-size:.95rem}}
 #eRank{font-size:1.4rem;font-weight:900;color:#ffe14d}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-nav a,.lanjut{text-align:center;text-decoration:none;font-weight:800;padding:10px;border-radius:12px;border:2px solid var(--acc);color:var(--acc);background:var(--card)}
-nav a{font-size:.85rem;padding:4px 12px;border-radius:99px}
-nav a[aria-current]{background:var(--acc);color:var(--on)}
 .lanjut{display:block;margin:0 0 12px;background:#fff;border-color:#fff;color:#3b2fd1;font-size:1.15rem}
 [hidden]{display:none!important}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:14px}
+nav .aras{display:grid;place-content:center;aspect-ratio:2.8/1;white-space:nowrap;background:center/100% 100% no-repeat;text-decoration:none;text-align:center;font-weight:900;font-size:clamp(.66rem,3vw,1.1rem);line-height:1;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+nav a.aras:hover{filter:brightness(1.12)}
+nav [aria-current]{transform:scale(1.04);filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 3px #f5b800)}
+nav .kunci{filter:saturate(.55) brightness(.75);cursor:not-allowed}
+.lanjut{text-align:center;text-decoration:none;font-weight:800;padding:10px;border-radius:12px;border-style:solid;border-width:2px}
 </style>
 </head>
 <body>
 <main>
 <h1><img src="tajuk.png" alt="Mencari X: Kuiz Linear" style="display:block;width:100%;height:auto"></h1>
 <nav id="nav" aria-label="Aras kesukaran">
-  <a href="index.html" aria-current="page">Aras Mudah</a>
-  <a href="aras-sederhana.html">Aras Sederhana ➡️</a>
+  <a class="aras" href="index.html" style="background-image:url(kacang.png)" aria-current="page">Kacang</a>
+  <a class="aras" href="aras-sederhana.html" style="background-image:url(biasa-biasa.png)">Biasa-biasa</a>
+  <span class="aras kunci" style="background-image:url(masak.png)" title="Akan datang">🔒 Masak</span>
+  <span class="aras kunci" style="background-image:url(dewa.png)" title="Akan datang">🔒 Dewa</span>
 </nav>
 
 <div class="card" id="rankCard">
@@ -107,7 +111,7 @@ nav a[aria-current]{background:var(--acc);color:var(--on)}
   <p id="eInfo"></p>
   <p id="eRank"></p>
   <p id="eSave"></p>
-  <a class="lanjut" id="lanjut" href="aras-sederhana.html">Teruskan ke Aras Sederhana ➡️</a>
+  <a class="lanjut" id="lanjut" href="aras-sederhana.html">Teruskan ke aras Biasa-biasa ➡️</a>
   <button id="again" type="button">Main semula</button>
 </section>
 </main>
