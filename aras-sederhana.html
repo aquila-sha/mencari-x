@@ -70,6 +70,18 @@ nav .kunci{filter:saturate(.55) brightness(.75);cursor:not-allowed}
 #start label{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;background:#1d3a5f;color:#ffe9a8;border:2px solid #d9a93a;border-radius:12px;padding:4px 4px 4px 12px;text-transform:uppercase}
 #start label input{min-width:0;background:#fbf0d5;color:#2a1c08;border-color:#c89b45}
 #start>button{display:block;width:100%;margin-bottom:12px}
+.card.hud{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;background:url(bingkai2.png) center/100% 100% no-repeat;border:0;padding:20px 30px;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+#hScore{text-align:right}
+#hMiss,#hStreak{font-size:1.15rem;line-height:1;letter-spacing:3px}
+#hMiss{color:#ff4d5e}
+#hMiss i{font-style:normal;color:#8a8f98}
+#hStreak{color:#ffd23f;min-height:1em}
+#work{border-color:#d9a93a}
+#work .row{border-bottom-color:#d9a93a}
+#start>button,#next{display:block;width:100%;max-width:360px;min-height:64px;margin:8px auto;padding:10px 40px;border:0;border-radius:0;background:url(mula.png) center/100% 100% no-repeat;color:#fff;font-size:1.15rem;text-transform:uppercase;text-shadow:0 1px 3px #000,0 0 3px #000}
+#next{background-image:url(seterusnya.png)}
+#next.naik{background-image:url(aras.png)}
+#start>button,#next{font-size:0;min-height:80px}
 </style>
 </head>
 <body>
@@ -103,7 +115,7 @@ nav .kunci{filter:saturate(.55) brightness(.75);cursor:not-allowed}
 </form>
 
 <section id="game" hidden>
-  <div class="card hud"><span id="hAras"></span><span id="hStreak"></span><span id="hMiss"></span><span id="hScore"></span></div>
+  <div class="card hud"><span id="hAras"></span><span id="hScore"></span><span id="hMiss" role="img"></span><span id="hStreak" role="img"></span></div>
   <div class="guide"><span>Taip:</span><span><kbd>+</kbd> tambah</span><span><kbd>-</kbd> tolak</span><span><kbd>*</kbd> darab</span><span><kbd>/</kbd> bahagi (pecahan)</span></div>
   <form class="card" id="work" autocomplete="off">
     <div>Selesaikan dan cari nilai x.</div>
@@ -233,8 +245,11 @@ async function loadRank() {
 }
 function hud() {
   $('hAras').textContent = `Aras ${G.level + 7}: ${LEVELS[G.level].name}`;
-  $('hStreak').textContent = `Berturut ${G.streak}/${NEED}`;
-  $('hMiss').textContent = `Silap ${G.miss}/${MAXMISS}`;
+  const hati = Math.max(0, MAXMISS - G.miss), bintang = Math.min(G.streak, NEED);
+  $('hMiss').innerHTML = '♥\uFE0E'.repeat(hati) + '<i>' + '♡\uFE0E'.repeat(MAXMISS - hati) + '</i>';
+  $('hMiss').setAttribute('aria-label', `${hati} daripada ${MAXMISS} hati`);
+  $('hStreak').textContent = '★\uFE0E'.repeat(bintang);
+  $('hStreak').setAttribute('aria-label', `${bintang} daripada ${NEED} bintang`);
   $('hScore').textContent = `Markah ${G.score}`;
 }
 function say(t, cls) { $('msg').textContent = t; $('msg').className = cls || ''; }
@@ -345,6 +360,7 @@ $('work').onsubmit = e => {
   say(G.clean ? 'Tahniah! +5 markah.' : '+5 markah. Soalan ini ada kesilapan, jadi tidak dikira dalam kiraan berturut.', 'ok');
   $('check').hidden = true; $('next').hidden = false;
   $('next').textContent = G.streak < NEED ? 'Soalan seterusnya' : G.level === LEVELS.length - 1 ? 'Lihat keputusan' : 'Naik aras';
+  $('next').classList.toggle('naik', $('next').textContent === 'Naik aras');
   $('next').focus();
 };
 $('next').onclick = () => {
