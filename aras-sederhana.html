@@ -65,6 +65,11 @@ nav a.aras:hover{filter:brightness(1.12)}
 nav [aria-current]{transform:scale(1.04);filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 3px #f5b800)}
 nav .kunci{filter:saturate(.55) brightness(.75);cursor:not-allowed}
 .lanjut{text-align:center;text-decoration:none;font-weight:800;padding:10px;border-radius:12px;border-style:solid;border-width:2px}
+#rankCard,#start .card{border-style:solid;border-width:26px;border-image:url(bingkai.png) 80 stretch;border-radius:0;background-clip:padding-box;padding:8px}
+#rankCard h2,#start h2{background:url(plat.png) center/100% 100% no-repeat;text-align:center;font-size:1.05rem;text-transform:uppercase;padding:10px 24px;margin:0 0 10px;color:#ffe9a8;text-shadow:0 1px 3px #000,0 0 3px #000}
+#start label{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;background:#1d3a5f;color:#ffe9a8;border:2px solid #d9a93a;border-radius:12px;padding:4px 4px 4px 12px;text-transform:uppercase}
+#start label input{min-width:0;background:#fbf0d5;color:#2a1c08;border-color:#c89b45}
+#start>button{display:block;width:100%;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -82,12 +87,18 @@ nav .kunci{filter:saturate(.55) brightness(.75);cursor:not-allowed}
   <ol class="rank" id="rank"></ol>
 </div>
 
-<form id="start" class="card">
-  <div id="hai" hidden><p id="haiText" style="font-size:1.15rem;font-weight:700"></p><p><button type="button" id="lain">Bukan saya</button></p></div>
+<form id="start">
+  <div class="card">
+  <h2>Peraturan Permainan</h2>
   <p>Tulis jalan kerja dengan teknik seimbang: operasi yang <b>sama</b> di kiri dan kanan. Selepas setiap operasi, kira hasilnya sehingga dapat x. Contoh: <b>−2</b>, <b>+5</b>, <b>×3</b>, <b>÷4</b> (boleh taip -, *, /).</p>
   <p>Jawapan betul +5 markah, kesilapan −1 markah. Dapatkan 5 soalan tanpa silap berturut-turut untuk naik aras. 3 kesilapan dalam satu aras: tamat.</p>
-  <div id="borang"><label>Nama<input id="nama" maxlength="60" required></label>
-  <label>Kelas<input id="kelas" maxlength="20" required></label></div>
+  </div>
+  <div class="card">
+  <h2>Maklumat Pemain</h2>
+  <div id="hai" hidden><p id="haiText" style="font-size:1.15rem;font-weight:700"></p><p><button type="button" id="lain">Bukan saya</button></p></div>
+  <div id="borang"><label>Nama<input id="nama" maxlength="60" placeholder="Taip nama anda di sini..." required></label>
+  <label>Kelas<input id="kelas" maxlength="20" placeholder="Taip kelas anda di sini..." required></label></div>
+  </div>
   <button>Mula dari Aras 7</button>
 </form>
 
